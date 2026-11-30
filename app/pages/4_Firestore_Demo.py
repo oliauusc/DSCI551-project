@@ -165,7 +165,11 @@ if programs:
         width="stretch",
         hide_index=True,
     )
-    chartable = [row for row in programs if row.get("median_earnings_1yr") is not None][-15:]
+    # Results are already descending; chart the top 15 (best first).
+    chartable = [
+        row for row in programs
+        if row.get("median_earnings_1yr") is not None
+    ][:15]
     if chartable:
         st.bar_chart(
             {row.get("title", row["program_id"]): row["median_earnings_1yr"] for row in chartable},
@@ -225,6 +229,13 @@ if run_comparison:
         metric_cols[1].metric("MySQL rows", len(mysql_rows))
         metric_cols[2].metric("Firestore time", f"{firestore_ms:.1f} ms")
         metric_cols[3].metric("MySQL time", f"{mysql_ms:.1f} ms")
+        st.caption(
+            "Timings are illustrative request latency, not a controlled "
+            "database-performance benchmark: Firestore includes network "
+            "round-trip latency to Google's servers, while MySQL runs on this "
+            "machine. Use the notebook's physical-design experiments for "
+            "controlled measurements."
+        )
 
         firestore_earnings = [row.get("median_earnings_1yr") for row in firestore_rows]
         mysql_earnings = mysql_rows["median_earnings_1yr"].tolist()
