@@ -92,7 +92,7 @@ st.dataframe(
     column_config={
         "median_ms": st.column_config.NumberColumn(format="%.2f ms"),
         "iqr_ms": st.column_config.NumberColumn("IQR (q3-q1)", format="%.2f ms"),
-        "table_index_mb": st.column_config.NumberColumn("index MB", format="%.3f"),
+        "table_index_mb": st.column_config.NumberColumn("approx. table index MB", format="%.3f"),
     },
 )
 st.caption(
@@ -151,8 +151,8 @@ if available_pairs:
     left, right = st.columns(2)
     left.caption(f"**Baseline** — `{baseline_name.replace('_explain_analyze.txt', '')}`")
     right.caption(f"**Selected design** — `{selected_name.replace('_explain_analyze.txt', '')}`")
-    left.code(plan_map[baseline_name], language=None)
-    right.code(plan_map[selected_name], language=None)
+    left.code(plan_map[baseline_name].read_text(), language=None)
+    right.code(plan_map[selected_name].read_text(), language=None)
     st.caption(
         "Compare the access method per row (scan type, rows actually read, and "
         "whether a Sort node appears). Full plans are also saved under "
@@ -160,7 +160,7 @@ if available_pairs:
     )
     with st.expander("All saved plans"):
         all_plans = st.selectbox("Plan file", plan_names)
-        st.code(plan_map[all_plans], language=None)
+        st.code(plan_map[all_plans].read_text(), language=None)
 else:
     st.info("No query-plan exports found under artifacts/query_plans.")
 
