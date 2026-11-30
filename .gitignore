@@ -4,15 +4,12 @@
 .streamlit/secrets.toml
 *serviceAccount*.json
 secrets/
+firebase-key.json
 
-# Data files (shared via Google Drive; raw + cleaned stay out of Git)
-data/raw/
-data/cleaned/
-
-# Generated outputs: figures, EXPLAIN plans, exported result tables
-figures/
-results/
-*.png
+# Data (raw + cleaned stay in Google Drive / local only)
+data/
+01_raw_data/
+02_cleaned_data/
 
 # Python
 __pycache__/
@@ -22,6 +19,9 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Local tooling
+# Local tooling / OS
 .claude/
 .DS_Store
+
+# Note: curated notebook evidence under artifacts/ (figures, results tables,
+# query plans, metadata) IS committed — it is small and referenced by the app.

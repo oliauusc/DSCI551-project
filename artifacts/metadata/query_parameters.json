@@ -1,0 +1,20 @@
+{
+  "q1_public_earnings_by_state": {},
+  "q2_cost_and_debt_by_state_ownership": {
+    "year": 2022
+  },
+  "q3_selective_high_earning_institutions": {
+    "year": 2022,
+    "admission_threshold": 0.3,
+    "earnings_threshold": 50000
+  },
+  "q4_tuition_trend_by_ownership": {},
+  "q5_bachelors_fields_earnings_debt": {},
+  "q6_programs_at_institution": {
+    "unitid": 104151
+  },
+  "q7_best_value_for_field": {
+    "cip4": "5202",
+    "minimum_graduates": 20
+  }
+}

@@ -1,108 +1,81 @@
 -- 04_index_experiments.sql
--- A/B comparison of index designs using EXPLAIN and EXPLAIN ANALYZE
--- (EXPLAIN ANALYZE requires MySQL 8.0.18+; run on the loaded database).
+-- EXPERIMENTAL INDEX DESIGNS ONLY — DO NOT APPLY TO PRODUCTION.
+-- These are the exact candidate designs measured by the notebook's physical
+-- design experiments (notebook sections 13-14). The winners that DO belong in
+-- production are in 02_final_indexes.sql. The structural FK indexes required
+-- by 01_create_schema.sql must exist before dropping experiment indexes below
+-- (InnoDB otherwise adopts an experiment index for FK enforcement and refuses
+-- to drop it with error 1553).
 --
--- For each experiment:
---   1. drop the index under test and capture the baseline plan + timing,
---   2. re-create the index and capture the same query again,
---   3. record whether the plan changed (scan -> ref/range) and the time delta.
--- Paste the before/after plans into results/index_experiments.md (gitignored)
--- and summarize the takeaway in the notebook's interpretation section.
+-- Measured results (median warm-cache ms, artifacts/results/table_performance_experiments.csv):
+--   Experiment A tight:  a0 13.71 | a1 3.65 | a2 3.63 | a3 4.07
+--   Experiment A loose:  a0 42.46 | a1 16.02 | a2 13.54 | a3 15.45
+--   Experiment B:        b0 42.36 | b1 6.47 | b2 2.96 | b3 3.94
+-- Every alternative returned the identical result set (result_hash check).
 
 USE college_scorecard;
 
 -- ---------------------------------------------------------------------------
--- Experiment 1: state + ownership filter (drives the Streamlit sidebar).
--- Hypothesis: the composite index (state, control) serves both equality
--- predicates with a single lookup and beats separate single-column indexes.
+-- Experiment A query — selectivity and composite-index column order
 -- ---------------------------------------------------------------------------
-ALTER TABLE institutions DROP INDEX idx_inst_state_control;
+-- Candidate designs (one at a time, benchmark after each ANALYZE TABLE):
+--   a0_baseline           (none)
+--   a1_admission          CREATE INDEX idx_iy_admission       ON institution_year (admission_rate);
+--   a2_year_admission     CREATE INDEX idx_iy_year_admission  ON institution_year (academic_year, admission_rate, unitid);
+--   a3_admission_year     CREATE INDEX idx_iy_admission_year  ON institution_year (admission_rate, academic_year, unitid);
 
 EXPLAIN
-SELECT unit_id, inst_name, city, state, adm_rate,
-       tuition_in_state, tuition_out_state
-FROM institutions
-WHERE state = 'CA' AND control = 1;
+SELECT i.unitid, i.name, y.admission_rate, i.median_earnings_10yr
+FROM institution_year y
+JOIN institution i ON i.unitid = y.unitid
+WHERE y.academic_year = 2022
+  AND y.admission_rate < 0.15
+  AND i.median_earnings_10yr > 60000
+ORDER BY i.median_earnings_10yr DESC;
 
 EXPLAIN ANALYZE
-SELECT unit_id, inst_name, city, state, adm_rate,
-       tuition_in_state, tuition_out_state
-FROM institutions
-WHERE state = 'CA' AND control = 1;
-
-ALTER TABLE institutions ADD INDEX idx_inst_state_control (state, control);
-
-EXPLAIN ANALYZE
-SELECT unit_id, inst_name, city, state, adm_rate,
-       tuition_in_state, tuition_out_state
-FROM institutions
-WHERE state = 'CA' AND control = 1;
+SELECT i.unitid, i.name, y.admission_rate, i.median_earnings_10yr
+FROM institution_year y
+JOIN institution i ON i.unitid = y.unitid
+WHERE y.academic_year = 2022
+  AND y.admission_rate < 0.15   -- tight; rerun with 0.80 (loose)
+  AND i.median_earnings_10yr > 60000  -- tight; rerun with 30000 (loose)
+ORDER BY i.median_earnings_10yr DESC;
 
 -- ---------------------------------------------------------------------------
--- Experiment 2: admission-rate range filter.
--- Hypothesis: a range predicate on adm_rate benefits less than the equality
--- filters in Experiment 1 — measure whether the range still narrows enough
--- rows for the index to pay off on this data.
+-- Experiment B query — filtering, ordering, and top-N retrieval
 -- ---------------------------------------------------------------------------
-ALTER TABLE institutions DROP INDEX idx_inst_adm_rate;
+-- Candidate designs (one at a time, benchmark after each ANALYZE TABLE):
+--   b0_structural_cip_index   (only the FK index idx_program_fk_cip4)
+--   b1_cip_cred               CREATE INDEX idx_p_cip_cred            ON program (cip4, cred_level);
+--   b2_reversed_column_order  CREATE INDEX idx_p_cred_cip_earnings   ON program (cred_level, cip4, median_earnings_1yr DESC, unitid);
+--   b3_cip_cred_earnings      CREATE INDEX idx_p_cip_cred_earnings   ON program (cip4, cred_level, median_earnings_1yr DESC, unitid);
 
 EXPLAIN
-SELECT unit_id, inst_name, state, control, adm_rate, undergrad_size
-FROM institutions
-WHERE adm_rate BETWEEN 0.25 AND 0.45;
+SELECT p.unitid, i.name, p.cip4, p.cred_level, p.median_earnings_1yr, p.median_debt
+FROM program p
+JOIN institution i ON i.unitid = p.unitid
+WHERE p.cip4 = '5202' AND p.cred_level = 3 AND p.median_earnings_1yr IS NOT NULL
+ORDER BY p.median_earnings_1yr DESC
+LIMIT 20;
 
 EXPLAIN ANALYZE
-SELECT unit_id, inst_name, state, control, adm_rate, undergrad_size
-FROM institutions
-WHERE adm_rate BETWEEN 0.25 AND 0.45;
-
-ALTER TABLE institutions ADD INDEX idx_inst_adm_rate (adm_rate);
-
-EXPLAIN ANALYZE
-SELECT unit_id, inst_name, state, control, adm_rate, undergrad_size
-FROM institutions
-WHERE adm_rate BETWEEN 0.25 AND 0.45;
+SELECT p.unitid, i.name, p.cip4, p.cred_level, p.median_earnings_1yr, p.median_debt
+FROM program p
+JOIN institution i ON i.unitid = p.unitid
+WHERE p.cip4 = '5202' AND p.cred_level = 3 AND p.median_earnings_1yr IS NOT NULL
+ORDER BY p.median_earnings_1yr DESC
+LIMIT 20;
 
 -- ---------------------------------------------------------------------------
--- Experiment 3: field-of-study lookup joined back to institutions.
--- Substitute a CIP code that exists in the loaded data (check cip_code values).
--- Hypothesis: idx_fos_cip turns the outer scan into a ref lookup; adding the
--- earnings column makes the index covering and removes the row lookups.
+-- Cleanup — remove every experimental index (keeps the structural FK indexes)
 -- ---------------------------------------------------------------------------
-ALTER TABLE fields_of_study DROP INDEX idx_fos_cip;
-
-EXPLAIN
-SELECT i.inst_name, i.state, f.cip_desc, f.median_earnings_10yr
-FROM fields_of_study AS f
-JOIN institutions AS i ON i.unit_id = f.unit_id
-WHERE f.cip_code = '11.0101'
-ORDER BY f.median_earnings_10yr DESC;
-
-EXPLAIN ANALYZE
-SELECT i.inst_name, i.state, f.cip_desc, f.median_earnings_10yr
-FROM fields_of_study AS f
-JOIN institutions AS i ON i.unit_id = f.unit_id
-WHERE f.cip_code = '11.0101'
-ORDER BY f.median_earnings_10yr DESC;
-
-ALTER TABLE fields_of_study ADD INDEX idx_fos_cip (cip_code, credential_level);
-
-EXPLAIN ANALYZE
-SELECT i.inst_name, i.state, f.cip_desc, f.median_earnings_10yr
-FROM fields_of_study AS f
-JOIN institutions AS i ON i.unit_id = f.unit_id
-WHERE f.cip_code = '11.0101'
-ORDER BY f.median_earnings_10yr DESC;
-
--- Stretch: does a covering index remove the row lookups entirely?
-ALTER TABLE fields_of_study
-  ADD INDEX idx_fos_covering (cip_code, unit_id, median_earnings_10yr);
-
-EXPLAIN ANALYZE
-SELECT i.inst_name, i.state, f.cip_desc, f.median_earnings_10yr
-FROM fields_of_study AS f
-JOIN institutions AS i ON i.unit_id = f.unit_id
-WHERE f.cip_code = '11.0101'
-ORDER BY f.median_earnings_10yr DESC;
-
-ALTER TABLE fields_of_study DROP INDEX idx_fos_covering;
+DROP INDEX idx_iy_admission          ON institution_year;
+DROP INDEX idx_iy_year_admission     ON institution_year;
+DROP INDEX idx_iy_admission_year     ON institution_year;
+DROP INDEX idx_p_cip_cred            ON program;
+DROP INDEX idx_p_cred_cip_earnings   ON program;
+DROP INDEX idx_p_cip_cred_earnings   ON program;
+-- If a rebuild is wanted from the experiment states only, re-create with:
+--   CREATE INDEX idx_iy_admission ON institution_year (admission_rate);
+--   ... (see candidate list above)

@@ -1,0 +1,4 @@
+-> Limit: 20 row(s)  (cost=927 rows=20) (actual time=0.717..0.791 rows=20 loops=1)
+    -> Nested loop inner join  (cost=927 rows=1159) (actual time=0.716..0.787 rows=20 loops=1)
+        -> Index range scan on p using idx_p_cred_cip_earnings over (cred_level = 3 AND cip4 = '5202' AND median_earnings_1yr < NULL), with index condition: ((p.cred_level = 3) and (p.cip4 = '5202') and (p.median_earnings_1yr is not null))  (cost=522 rows=1159) (actual time=0.697..0.706 rows=20 loops=1)
+        -> Single-row index lookup on i using PRIMARY (unitid=p.unitid)  (cost=0.25 rows=1) (actual time=0.00356..0.00361 rows=1 loops=20)

@@ -1,0 +1,7 @@
+{
+  "run_started_utc": "2026-11-30T05:02:25.505685+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "pandas": "2.2.3",
+  "numpy": "2.4.6"
+}

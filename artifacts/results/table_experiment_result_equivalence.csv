@@ -1,0 +1,4 @@
+experiment,condition,distinct_result_hashes
+A,loose,1
+A,tight,1
+B,cip4=5202,1

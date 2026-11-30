@@ -1,67 +1,99 @@
-# Data Dictionary
+# Data Dictionary — final seven-table schema
 
-Schema loaded from the U.S. Department of Education College Scorecard release
-shared by the team (column names target the **2023-24** release).
-`src/transform.py` maps source columns to the canonical names below; where
-releases differ, each canonical column lists candidate source names and the
-first match wins — so a new release usually only needs a mapping tweak.
+Loaded from U.S. Department of Education College Scorecard **bulk CSV files**
+(five annual `MERGED..._PP.csv` releases plus the two most-recent-cohort
+files). The final notebook (`notebook/DSCI_551_Final_Project_Notebook.ipynb`,
+section 3) produces the cleaned CSVs; `src/load_mysql.py` loads them. Table
+definitions are the notebook export in `sql/01_create_schema.sql`.
 
 ## Suppression convention
 
-The raw files mark suppressed values with the literal string
-`PrivacySuppressed`. All cleaning paths (`src/transform.py`) convert it — and
-literal `NULL` strings — to real NULLs, which is what the database and the app
-expect. Never load the raw string into MySQL.
+The raw files mark suppressed values with `PS` / `PrivacySuppressed`; empty
+strings, `NULL`, `NA`, and `N/A` also mean no data. The notebook converts all
+of them to real NULLs before export — blank cells anywhere in the app or
+tables mean "suppressed or not reported", never zero.
 
-## `institutions`
+## `state` — 59 rows
 
-| Column | MySQL type | Source column(s) | Description |
+| Column | Type | Source | Description |
 |---|---|---|---|
-| `unit_id` | INT, PK | `UNITID` | IPEDS UNITID; the natural key. |
-| `inst_name` | VARCHAR(255) | `INSTNM` | Institution name. |
-| `city` | VARCHAR(120) | `CITY` | City. |
-| `state` | CHAR(2) | `STABBR` | 2-letter state code, uppercased on load. |
-| `zip_code` | VARCHAR(10) | `ZIP` | ZIP code. |
-| `accreditation` | VARCHAR(255) | `ACCREDAGENCY` | Accrediting agency. |
-| `inst_url` | VARCHAR(255) | `INSTURL` | Homepage URL. |
-| `net_price_url` | VARCHAR(255) | `NPCURL` | Net price calculator URL. |
-| `control` | TINYINT | `CONTROL` (fallback `SCH_TYPE`) | 1 = Public, 2 = Private nonprofit, 3 = Private for-profit. |
-| `locale` | SMALLINT | `LOCALE` | Locale code (11 = City large … 43 = Rural remote). |
-| `carnegie_basic` | SMALLINT | `CC_BASIC` | Carnegie basic classification code. |
-| `adm_rate` | DECIMAL(5,4) | `ADM_RATE` (fallback `ADM_RATE_ALL`) | Admission rate, 0–1. |
-| `sat_avg` | SMALLINT | `SAT_AVG` | Average SAT equivalent. |
-| `undergrad_size` | INT | `UGDS` | Undergraduate enrollment. |
-| `tuition_in_state` | MEDIUMINT UNSIGNED | `TUITIONFEE_IN` | Published in-state tuition & fees (USD). |
-| `tuition_out_state` | MEDIUMINT UNSIGNED | `TUITIONFEE_OUT` | Published out-of-state tuition & fees (USD). |
-| `avg_faculty_salary` | MEDIUMINT UNSIGNED | `AVGFACSAL` | Average monthly faculty salary. |
-| `pct_fulltime_faculty` | DECIMAL(5,4) | `PFTFAC` | Share of instruction staff who are full-time, 0–1. |
-| `completion_rate_4yr` | DECIMAL(5,4) | `C150_4` | Completion within 150% of normal time (4-year), 0–1. |
-| `retention_rate_ft` | DECIMAL(5,4) | `RET_FT4` | Full-time first-year retention, 0–1. |
-| `median_debt` | DECIMAL(9,2) | `DEBT_MD` (fallback `GRAD_DEBT_MD`) | Median debt of graduates (USD). |
-| `median_earnings_10yr` | DECIMAL(9,2) | `MD_EARN_WNE_P10` (fallback `EARN_MD_10YR`) | Median earnings 10 years after entry (USD). |
+| `state_code` | CHAR(2), PK | `STABBR` | USPS / Scorecard state or territory code |
+| `name` | VARCHAR(100) | notebook state-name map | Full state name |
 
-## `fields_of_study`
+## `ownership` — 3 rows (notebook constant)
 
-Natural key: (`unit_id`, `cip_code`, `credential_level`); `unit_id` is a
-foreign key to `institutions.unit_id`.
+| Column | Type | Description |
+|---|---|---|
+| `ownership_id` | TINYINT, PK | 1 = Public, 2 = Private nonprofit, 3 = Private for-profit (source `CONTROL`) |
+| `label` | VARCHAR(40) | Human-readable label |
 
-| Column | MySQL type | Source column(s) | Description |
+## `institution` — 6,273 rows (most-recent cohorts file)
+
+| Column | Type | Source column | Description |
 |---|---|---|---|
-| `unit_id` | INT, PK/FK | `UNITID` | IPEDS UNITID of the offering institution. |
-| `cip_code` | VARCHAR(10), PK | `CIPCODE` | CIP code, e.g. `11.0101`. |
-| `credential_level` | TINYINT, PK | `CREDENTIAL_LEVEL` | 1 = Certificate, 2 = Associate, 3 = Bachelor's, 4 = Post-baccalaureate certificate, 5 = Master's, 6 = Doctoral, 7 = First professional. |
-| `cip_desc` | VARCHAR(255) | `CIPDESC` | Field-of-study description. |
-| `median_debt` | DECIMAL(9,2) | `DEBT_MEDIAN` (fallback `DEBT_MD`) | Median debt of program completers (USD). |
-| `median_earnings_10yr` | DECIMAL(9,2) | `EARN_MEDIAN_10YR` (fallback `MD_EARN_WNE_P10`) | Median earnings 10 years after graduation (USD). |
+| `unitid` | INT, PK | `UNITID` | IPEDS UNITID; natural key |
+| `opeid` | VARCHAR(16) | `OPEID` | OPE ID (kept as text, leading zeros preserved) |
+| `name` | VARCHAR(255) | `INSTNM` | Institution name |
+| `city` | VARCHAR(120) | `CITY` | City |
+| `state_code` | CHAR(2), FK | `STABBR` | → `state` |
+| `zip` | VARCHAR(20) | `ZIP` | ZIP code |
+| `latitude` / `longitude` | DECIMAL(10,7) | `LATITUDE` / `LONGITUDE` | Location |
+| `ownership_id` | TINYINT, FK | `CONTROL` | → `ownership` (rows with other values dropped) |
+| `locale` | SMALLINT | `LOCALE` | Locale code |
+| `median_earnings_10yr` | DECIMAL(12,2) | `MD_EARN_WNE_P10` | Median earnings 10 years after entry |
+| `median_earnings_6yr` | DECIMAL(12,2) | `MD_EARN_WNE_P6` | Median earnings 6 years after entry |
+| `grad_debt_median` | DECIMAL(12,2) | `GRAD_DEBT_MDN` | Median debt of graduates |
 
-## Integrity expectations
+## `institution_year` — 26,136 rows (one per institution × academic year)
 
-- `institutions.unit_id` is unique and non-null (enforced in Python on load
-  and by the primary key in MySQL).
-- `fields_of_study` composite key is unique and non-null (same enforcement).
-- Every `fields_of_study.unit_id` exists in `institutions` (foreign key).
-- `control` is NULL or one of 1/2/3; `adm_rate` is NULL or in [0, 1]
-  (CHECK constraints + `sql/02_integrity_checks.sql`).
+Built from `MERGED2005_06`, `MERGED2010_11`, `MERGED2015_16`, `MERGED2019_20`,
+`MERGED2022_23`; `academic_year` is the starting year taken from the filename.
+Only rows whose `unitid` exists in `institution` are kept.
 
-If your release's dictionary disagrees with a source-column name above, update
-the `_FIELDS` maps in `src/transform.py` — nothing else needs to change.
+| Column | Type | Source column | Description |
+|---|---|---|---|
+| `unitid` + `academic_year` | INT + SMALLINT, composite PK | `UNITID` + file year | FK to `institution` |
+| `enrollment` | INT | `UGDS` | Undergraduate enrollment |
+| `admission_rate` | DECIMAL(7,6) | `ADM_RATE` | 0–1 (CHECK constraint) |
+| `tuition_in_state` / `tuition_out_state` | DECIMAL(12,2) | `TUITIONFEE_IN` / `TUITIONFEE_OUT` | Published tuition & fees |
+| `net_price` | DECIMAL(12,2) | `NPT4_PUB`, else `NPT4_PRIV` | Average net price (public first, private fallback) |
+| `completion_rate_4yr` | DECIMAL(7,6) | `C150_4` | Completion within 150% of time, 0–1 (CHECK) |
+| `retention_rate` | DECIMAL(7,6) | `RET_FT4` | Full-time first-year retention |
+
+## `field` — 429 rows
+
+| Column | Type | Source column | Description |
+|---|---|---|---|
+| `cip4` | CHAR(4), PK | `CIPCODE` (zero-padded to 4) | 4-digit CIP field code |
+| `title` | VARCHAR(500) | `CIPDESC` | Field description |
+
+## `credential_level` — 9 rows
+
+| Column | Type | Source column | Description |
+|---|---|---|---|
+| `cred_level` | TINYINT, PK | `CREDLEV` | 1 = Certificate, 2 = Associate, 3 = Bachelor's, 4 = Post-bacc certificate, 5 = Master's, 6 = Doctoral, 7 = First professional |
+| `label` | VARCHAR(120) | `CREDDESC` | Credential label |
+
+## `program` — 216,684 rows (pooled field-of-study records)
+
+| Column | Type | Source column | Description |
+|---|---|---|---|
+| `program_id` | BIGINT, PK, AUTO_INCREMENT | — | Surrogate key added by MySQL |
+| `unitid` | INT, FK | `UNITID` | → `institution` |
+| `cip4` | CHAR(4), FK | `CIPCODE` (zero-padded) | → `field` |
+| `cred_level` | TINYINT, FK | `CREDLEV` | → `credential_level` |
+| `graduates` | INT | `IPEDSCOUNT1` + `IPEDSCOUNT2` | Graduates count (NULL when both counts suppressed) |
+| `median_debt` | DECIMAL(12,2) | `DEBT_ALL_STGP_ANY_MDN` | Median debt of completers |
+| `earnings_count_1yr` | INT | `EARN_COUNT_WNE_1YR` | Number of graduates in the 1-yr earnings cohort |
+| `median_earnings_1yr/4yr/5yr` | DECIMAL(12,2) | `EARN_MDN_1YR/4YR/5YR` | Median earnings N years after graduation |
+
+Natural key: (`unitid`, `cip4`, `cred_level`) enforced by `uq_program_natural`.
+
+## Final indexes
+
+`sql/02_final_indexes.sql`: `idx_iy_year_admission` on
+`institution_year(academic_year, admission_rate, unitid)` and
+`idx_p_cred_cip_earnings` on
+`program(cred_level, cip4, median_earnings_1yr DESC, unitid)` — the measured
+winners of the notebook's experiments. Candidate designs that were measured
+but not selected live in `sql/04_index_experiments.sql`.

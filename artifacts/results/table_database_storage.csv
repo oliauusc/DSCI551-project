@@ -1,0 +1,8 @@
+TABLE_NAME,TABLE_ROWS,data_mb,index_mb,total_mb
+program,216688,11.52,17.55,29.06
+institution_year,26852,2.52,0.0,2.52
+institution,6206,1.52,0.31,1.83
+field,429,0.05,0.0,0.05
+ownership,3,0.02,0.02,0.03
+credential_level,9,0.02,0.0,0.02
+state,59,0.02,0.0,0.02

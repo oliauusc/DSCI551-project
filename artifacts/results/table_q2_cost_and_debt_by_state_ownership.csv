@@ -1,0 +1,139 @@
+state_code,ownership,institutions,avg_net_price,avg_of_institution_debt_medians
+AK,Public,5,11323.0,19871.0
+AL,Private for-profit,17,17997.0,14407.0
+AL,Private nonprofit,17,18560.0,26475.0
+AL,Public,42,9004.0,18392.0
+AR,Private for-profit,28,15037.0,10745.0
+AR,Private nonprofit,16,17646.0,21519.0
+AR,Public,35,9110.0,13726.0
+AZ,Private for-profit,56,23221.0,12030.0
+AZ,Private nonprofit,9,23843.0,19513.0
+AZ,Public,39,10632.0,13774.0
+CA,Private for-profit,262,24034.0,12281.0
+CA,Private nonprofit,109,25620.0,20142.0
+CA,Public,166,8550.0,11129.0
+CO,Private for-profit,32,20842.0,12137.0
+CO,Private nonprofit,10,25693.0,25256.0
+CO,Public,31,12798.0,14676.0
+CT,Private for-profit,24,20799.0,10005.0
+CT,Private nonprofit,16,30113.0,24743.0
+CT,Public,11,15052.0,20757.0
+DC,Private for-profit,6,19857.0,20065.0
+DC,Private nonprofit,9,28285.0,21931.0
+DE,Private for-profit,7,15794.0,13742.0
+DE,Public,5,12762.0,16414.0
+FL,Private for-profit,170,21262.0,13329.0
+FL,Private nonprofit,73,23701.0,24567.0
+FL,Public,83,7946.0,12039.0
+GA,Private for-profit,50,21314.0,16788.0
+GA,Private nonprofit,34,22799.0,23064.0
+GA,Public,60,8968.0,14922.0
+HI,Public,10,8853.0,12277.0
+IA,Private for-profit,21,15023.0,8500.0
+IA,Private nonprofit,29,22053.0,22743.0
+IA,Public,19,10726.0,12727.0
+ID,Private for-profit,19,18573.0,13581.0
+ID,Public,8,11235.0,14968.0
+IL,Private for-profit,84,17491.0,10870.0
+IL,Private nonprofit,58,20894.0,22299.0
+IL,Public,60,7547.0,10815.0
+IN,Private for-profit,49,18873.0,10745.0
+IN,Private nonprofit,37,21460.0,24368.0
+IN,Public,45,10122.0,15876.0
+KS,Private for-profit,15,16609.0,11165.0
+KS,Private nonprofit,24,23805.0,21990.0
+KS,Public,36,10300.0,11079.0
+KY,Private for-profit,31,18849.0,13459.0
+KY,Private nonprofit,23,17516.0,21290.0
+KY,Public,24,7371.0,14124.0
+LA,Private for-profit,54,17150.0,9683.0
+LA,Private nonprofit,18,24042.0,21011.0
+LA,Public,34,11122.0,19828.0
+MA,Private for-profit,23,22515.0,10392.0
+MA,Private nonprofit,64,29934.0,23189.0
+MA,Public,39,14804.0,15109.0
+MD,Private for-profit,25,21052.0,11709.0
+MD,Private nonprofit,17,20699.0,24502.0
+MD,Public,29,11232.0,15705.0
+ME,Private for-profit,6,19516.0,12457.0
+ME,Private nonprofit,12,25513.0,22521.0
+ME,Public,15,10475.0,17573.0
+MI,Private for-profit,61,19940.0,9683.0
+MI,Private nonprofit,43,20789.0,24365.0
+MI,Public,47,9143.0,15803.0
+MN,Private for-profit,16,17430.0,15839.0
+MN,Private nonprofit,29,23066.0,21347.0
+MN,Public,53,13111.0,14350.0
+MO,Private for-profit,39,18184.0,11872.0
+MO,Private nonprofit,46,19755.0,21100.0
+MO,Public,41,12562.0,14638.0
+MS,Private for-profit,17,18256.0,11061.0
+MS,Private nonprofit,8,16720.0,24486.0
+MS,Public,27,8128.0,13606.0
+MT,Public,18,10978.0,16713.0
+NC,Private for-profit,35,18651.0,14744.0
+NC,Private nonprofit,44,21339.0,24081.0
+NC,Public,75,7566.0,15906.0
+ND,Private for-profit,6,16165.0,12073.0
+ND,Private nonprofit,5,12777.0,24510.0
+ND,Public,14,11566.0,16063.0
+NE,Private for-profit,7,16937.0,10373.0
+NE,Private nonprofit,14,22402.0,24671.0
+NE,Public,16,11602.0,15175.0
+NH,Private for-profit,6,18275.0,9095.0
+NH,Private nonprofit,10,28625.0,23759.0
+NH,Public,13,17622.0,19946.0
+NJ,Private for-profit,58,22537.0,12167.0
+NJ,Private nonprofit,43,12909.0,22272.0
+NJ,Public,38,11995.0,14533.0
+NM,Private for-profit,10,21880.0,8142.0
+NM,Public,28,7427.0,14694.0
+NV,Private for-profit,24,25576.0,11015.0
+NV,Public,7,10525.0,14759.0
+NY,Private for-profit,76,22532.0,11475.0
+NY,Private nonprofit,188,20189.0,21821.0
+NY,Public,104,12273.0,12827.0
+OH,Private for-profit,85,19393.0,11383.0
+OH,Private nonprofit,73,22189.0,22339.0
+OH,Public,94,11908.0,15377.0
+OK,Private for-profit,22,15408.0,11734.0
+OK,Private nonprofit,15,21429.0,20511.0
+OK,Public,51,8349.0,14964.0
+OR,Private for-profit,21,19152.0,9359.0
+OR,Private nonprofit,14,28890.0,23421.0
+OR,Public,26,11589.0,16015.0
+PA,Private for-profit,86,19052.0,12521.0
+PA,Private nonprofit,107,25245.0,22769.0
+PA,Public,88,16432.0,19056.0
+PR,Private for-profit,66,5965.0,7635.0
+PR,Private nonprofit,42,7599.0,10597.0
+PR,Public,18,7111.0,5739.0
+RI,Private for-profit,7,23042.0,10007.0
+RI,Private nonprofit,12,32415.0,21985.0
+SC,Private for-profit,28,18456.0,12353.0
+SC,Private nonprofit,23,20088.0,25034.0
+SC,Public,34,10278.0,16451.0
+SD,Public,13,15112.0,19666.0
+TN,Private for-profit,46,17273.0,12418.0
+TN,Private nonprofit,36,19812.0,21104.0
+TN,Public,46,8592.0,14794.0
+TX,Private for-profit,195,19715.0,11156.0
+TX,Private nonprofit,65,21197.0,21620.0
+TX,Public,104,9147.0,13459.0
+UT,Private for-profit,33,19017.0,13809.0
+UT,Private nonprofit,5,17334.0,16372.0
+UT,Public,12,8743.0,12523.0
+VA,Private for-profit,53,20705.0,17342.0
+VA,Private nonprofit,36,24148.0,23818.0
+VA,Public,42,10936.0,15385.0
+VT,Private nonprofit,7,28099.0,22728.0
+WA,Private for-profit,22,23649.0,10883.0
+WA,Private nonprofit,26,24114.0,20503.0
+WA,Public,47,8587.0,13820.0
+WI,Private for-profit,21,16496.0,9312.0
+WI,Private nonprofit,26,22375.0,24044.0
+WI,Public,32,12298.0,15666.0
+WV,Private for-profit,14,14532.0,13143.0
+WV,Private nonprofit,10,17918.0,19692.0
+WV,Public,37,6892.0,16611.0
+WY,Public,8,7848.0,10190.0

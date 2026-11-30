@@ -1,0 +1,100 @@
+unitid,name,state_code,ownership,admission_rate,median_earnings_10yr
+166683,Massachusetts Institute of Technology,MA,Private nonprofit,0.0396,143372.0
+115409,Harvey Mudd College,CA,Private nonprofit,0.1336,138687.0
+441982,Franklin W Olin College of Engineering,MA,Private nonprofit,0.1914,129455.0
+110404,California Institute of Technology,CA,Private nonprofit,0.0269,128566.0
+243744,Stanford University,CA,Private nonprofit,0.0368,124080.0
+164580,Babson College,MA,Private nonprofit,0.2235,123938.0
+211440,Carnegie Mellon University,PA,Private nonprofit,0.113,114862.0
+215062,University of Pennsylvania,PA,Private nonprofit,0.065,111371.0
+191597,Helene Fuld College of Nursing,NY,Private nonprofit,0.12,111027.0
+186131,Princeton University,NJ,Private nonprofit,0.057,110066.0
+451413,Center for Allied Health Education,NY,Private for-profit,0.2837,107249.0
+112260,Claremont McKenna College,CA,Private nonprofit,0.1035,104736.0
+190415,Cornell University,NY,Private nonprofit,0.0747,104043.0
+164924,Boston College,MA,Private nonprofit,0.1666,103937.0
+131496,Georgetown University,DC,Private nonprofit,0.1223,103494.0
+139755,Georgia Institute of Technology-Main Campus,GA,Public,0.1713,102772.0
+190150,Columbia University in the City of New York,NY,Private nonprofit,0.0395,102491.0
+166027,Harvard University,MA,Private nonprofit,0.0324,101817.0
+130794,Yale University,CT,Private nonprofit,0.0457,100533.0
+216597,Villanova University,PA,Private nonprofit,0.2339,100423.0
+152080,University of Notre Dame,IN,Private nonprofit,0.1291,99980.0
+198419,Duke University,NC,Private nonprofit,0.0635,97800.0
+182670,Dartmouth College,NH,Private nonprofit,0.0638,97434.0
+234207,Washington and Lee University,VA,Private nonprofit,0.1696,94810.0
+217156,Brown University,RI,Private nonprofit,0.0506,93487.0
+167358,Northeastern University,MA,Private nonprofit,0.068,92538.0
+123961,University of Southern California,CA,Private nonprofit,0.1202,92498.0
+110635,University of California-Berkeley,CA,Public,0.1133,92446.0
+489353,Chamberlain University-California,CA,Private for-profit,0.0,92405.0
+144050,University of Chicago,IL,Private nonprofit,0.0543,91885.0
+221999,Vanderbilt University,TN,Private nonprofit,0.0667,91565.0
+197027,United States Merchant Marine Academy,NY,Public,0.2735,90610.0
+227757,Rice University,TX,Private nonprofit,0.0868,89718.0
+147767,Northwestern University,IL,Private nonprofit,0.0721,89363.0
+168342,Williams College,MA,Private nonprofit,0.085,88665.0
+165060,Signature Healthcare Brockton Hospital School of Nursing,MA,Private nonprofit,0.0909,88084.0
+201645,Case Western Reserve University,OH,Private nonprofit,0.2741,87989.0
+162928,Johns Hopkins University,MD,Private nonprofit,0.0752,87555.0
+184968,Holy Name Medical Center-Sister Claire Tynan School of Nursing,NJ,Private nonprofit,0.2,87408.0
+234076,University of Virginia-Main Campus,VA,Public,0.1866,86863.0
+179867,Washington University in St Louis,MO,Private nonprofit,0.1176,86182.0
+190099,Colgate University,NY,Private nonprofit,0.1243,85139.0
+110680,University of California-San Diego,CA,Public,0.2371,84943.0
+168218,Wellesley College,MA,Private nonprofit,0.1357,84803.0
+190372,The Cooper Union for the Advancement of Science and Art,NY,Private nonprofit,0.2247,83847.0
+170976,University of Michigan-Ann Arbor,MI,Public,0.1769,83648.0
+164988,Boston University,MA,Private nonprofit,0.1437,83238.0
+168148,Tufts University,MA,Private nonprofit,0.0969,83214.0
+161004,Bowdoin College,ME,Private nonprofit,0.0919,82735.0
+110662,University of California-Los Angeles,CA,Public,0.0857,82511.0
+193900,New York University,NY,Private nonprofit,0.1246,82509.0
+195191,St. Joseph's College of Nursing,NY,Private nonprofit,0.2222,81908.0
+198385,Davidson College,NC,Private nonprofit,0.1695,81400.0
+110653,University of California-Irvine,CA,Public,0.2115,80735.0
+189097,Barnard College,NY,Private nonprofit,0.0879,80516.0
+161086,Colby College,ME,Private nonprofit,0.0761,80490.0
+216287,Swarthmore College,PA,Private nonprofit,0.0693,80257.0
+139658,Emory University,GA,Private nonprofit,0.1135,80137.0
+487092,Emory University-Oxford College,GA,Private nonprofit,0.15,80137.0
+212911,Haverford College,PA,Private nonprofit,0.1421,79966.0
+191515,Hamilton College,NY,Private nonprofit,0.1178,78411.0
+199847,Wake Forest University,NC,Private nonprofit,0.2137,78158.0
+121345,Pomona College,CA,Private nonprofit,0.0702,77779.0
+164465,Amherst College,MA,Private nonprofit,0.0726,77644.0
+123165,Scripps College,CA,Private nonprofit,0.2791,77539.0
+230959,Middlebury College,VT,Private nonprofit,0.1269,76310.0
+233374,University of Richmond,VA,Private nonprofit,0.2437,76178.0
+173258,Carleton College,MN,Private nonprofit,0.1663,75525.0
+135726,University of Miami,FL,Private nonprofit,0.1894,75328.0
+110705,University of California-Santa Barbara,CA,Public,0.2585,74915.0
+215594,Reading Hospital School of Health Sciences,PA,Private nonprofit,0.129,74572.0
+130697,Wesleyan University,CT,Private nonprofit,0.1443,73897.0
+199120,University of North Carolina at Chapel Hill,NC,Public,0.1711,72200.0
+134130,University of Florida,FL,Public,0.2335,71588.0
+197133,Vassar College,NY,Private nonprofit,0.1866,71366.0
+211635,Citizens School of Nursing,PA,Private nonprofit,0.119,69939.0
+121257,Pitzer College,CA,Private nonprofit,0.184,69512.0
+160977,Bates College,ME,Private nonprofit,0.1374,69498.0
+195526,Skidmore College,NY,Private nonprofit,0.2554,69363.0
+217493,Rhode Island School of Design,RI,Private nonprofit,0.1742,68140.0
+202523,Denison University,OH,Private nonprofit,0.2196,67753.0
+110468,Alliant International University-San Diego,CA,Private for-profit,0.0,66666.0
+190576,CUNY Graduate School and University Center,NY,Public,0.2381,65991.0
+126678,Colorado College,CO,Private nonprofit,0.163,65222.0
+167835,Smith College,MA,Private nonprofit,0.2286,64027.0
+173902,Macalester College,MN,Private nonprofit,0.2842,63878.0
+160755,Tulane University of Louisiana,LA,Private nonprofit,0.1145,63268.0
+153384,Grinnell College,IA,Private nonprofit,0.1076,62830.0
+446561,Stanbridge University,CA,Private for-profit,0.1012,62144.0
+134097,Florida State University,FL,Public,0.2504,61675.0
+417734,Southeast Missouri Hospital College of Nursing and Health Sciences,MO,Private nonprofit,0.2581,60918.0
+141060,Spelman College,GA,Private nonprofit,0.2839,59993.0
+137847,The University of Tampa,FL,Private nonprofit,0.2635,59436.0
+414878,Trine University-Regional/Non-Traditional Campuses,IN,Private nonprofit,0.2444,57165.0
+143978,The Chicago School at Chicago,IL,Private nonprofit,0.0698,56899.0
+437732,The Chicago School-College of Nursing,TX,Private nonprofit,0.2642,56899.0
+464226,Ottawa University-Surprise,AZ,Private nonprofit,0.2866,55552.0
+120768,Pacific Oaks College,CA,Private nonprofit,0.2,52485.0
+491297,University of Wisconsin-Parkside Flex,WI,Public,0.0,51129.0

@@ -1,0 +1,6 @@
+-> Nested loop inner join  (cost=1783 rows=2068) (actual time=7.34..12.1 rows=54 loops=1)
+    -> Sort: i.median_earnings_10yr DESC  (cost=645 rows=6206) (actual time=7.32..7.45 rows=793 loops=1)
+        -> Filter: (i.median_earnings_10yr > 60000.00)  (cost=645 rows=6206) (actual time=0.0832..6.71 rows=793 loops=1)
+            -> Table scan on i  (cost=645 rows=6206) (actual time=0.0772..5.36 rows=6273 loops=1)
+    -> Filter: (y.admission_rate < 0.150000)  (cost=0.25 rows=0.333) (actual time=0.00559..0.00561 rows=0.0681 loops=793)
+        -> Single-row index lookup on y using PRIMARY (unitid=i.unitid, academic_year=2022)  (cost=0.25 rows=1) (actual time=0.0051..0.00516 rows=0.962 loops=793)
