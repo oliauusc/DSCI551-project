@@ -45,6 +45,21 @@ def firebase_status() -> tuple[bool, str]:
     )
 
 
+def show_sql(label: str, sql: str, params: dict) -> None:
+    """Expander with the exact SQL and bound parameters behind a live result."""
+    with st.expander(f"SQL — {label}"):
+        st.code(sql, language="sql")
+        if params:
+            st.caption("Bound parameters (values are never interpolated into the SQL):")
+            st.json(params, expanded=False)
+        else:
+            st.caption("This query takes no parameters.")
+
+
+def duration_caption(milliseconds: float, rows: int) -> None:
+    st.caption(f"Live query — {rows:,} rows in {milliseconds:.1f} ms.")
+
+
 class PageStopped(Exception):
     """Raised by stop_page() when Streamlit's st.stop() is unavailable.
 

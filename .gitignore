@@ -3,6 +3,8 @@
 .env.*
 .streamlit/secrets.toml
 *serviceAccount*.json
+*service-account*.json
+*service_account*.json
 secrets/
 firebase-key.json
 
@@ -21,6 +23,7 @@ venv/
 
 # Local tooling / OS
 .claude/
+.agents/
 .DS_Store
 
 # Note: curated notebook evidence under artifacts/ (figures, results tables,

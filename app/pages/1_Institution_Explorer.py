@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -48,6 +48,7 @@ with st.sidebar:
         "Minimum 10-yr median earnings ($)", 0, 200000, 0, step=5000
     )
     row_limit = st.select_slider("Result limit", [50, 100, 200, 500, 1000], value=200)
+    run_clicked = st.button("Run query", type="primary", width="stretch")
 
 sql, params = queries.institution_explorer_query(
     states=selected_states or None,
@@ -58,18 +59,29 @@ sql, params = queries.institution_explorer_query(
     row_limit=row_limit,
 )
 
+if not run_clicked:
+    st.info(
+        "Filters are ready — press **Run query** in the sidebar to execute.",
+        icon="▶️",
+    )
+    ui.show_sql("institution explorer (pending)", sql, params)
+    ui.stop_page()
+
 try:
-    results = mysql_db.run_query(sql, params)
+    results, elapsed_ms = mysql_db.run_query_timed(sql, params)
 except Exception as exc:
     st.error(f"Query failed: {exc}")
     ui.stop_page()
 
 st.metric("Matching institution-years", f"{len(results):,}")
+ui.duration_caption(elapsed_ms, len(results))
+ui.show_sql("institution explorer", sql, params)
+
 if results.empty:
     st.info("No rows match these filters — widen the admission-rate or earnings bounds.")
     ui.stop_page()
 
-st.dataframe(results, use_container_width=True, hide_index=True)
+st.dataframe(results, width="stretch", hide_index=True)
 st.caption("Rows are ordered by 10-yr median earnings (descending). Blank cells are suppressed values.")
 
 st.subheader("Admission rate vs. 10-yr median earnings")
@@ -79,4 +91,5 @@ st.scatter_chart(
     y="median_earnings_10yr",
     color="ownership",
     height=420,
+    alt="Scatterplot of admission rate versus ten-year median earnings by ownership",
 )
