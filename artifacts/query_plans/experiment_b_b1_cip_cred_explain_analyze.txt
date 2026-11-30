@@ -1,0 +1,6 @@
+-> Limit: 20 row(s)  (cost=1062 rows=20) (actual time=5.46..5.51 rows=20 loops=1)
+    -> Nested loop inner join  (cost=1062 rows=1597) (actual time=5.46..5.5 rows=20 loops=1)
+        -> Sort: p.median_earnings_1yr DESC  (cost=543 rows=1597) (actual time=5.45..5.45 rows=20 loops=1)
+            -> Filter: (p.median_earnings_1yr is not null)  (cost=543 rows=1597) (actual time=0.451..4.83 rows=1159 loops=1)
+                -> Index lookup on p using idx_p_cip_cred (cip4='5202', cred_level=3)  (cost=543 rows=1597) (actual time=0.449..4.66 rows=1597 loops=1)
+        -> Single-row index lookup on i using PRIMARY (unitid=p.unitid)  (cost=0.25 rows=1) (actual time=0.00243..0.00247 rows=1 loops=20)

@@ -1,0 +1,8 @@
+-> Limit: 20 row(s)  (cost=1811 rows=20) (actual time=60.4..60.4 rows=20 loops=1)
+    -> Nested loop inner join  (cost=1811 rows=3060) (actual time=60.4..60.4 rows=20 loops=1)
+        -> Sort: p.median_earnings_1yr DESC  (cost=817 rows=3060) (actual time=60.3..60.3 rows=20 loops=1)
+            -> Filter: ((p.cred_level = 3) and (p.cip4 = '5202') and (p.median_earnings_1yr is not null))  (cost=817 rows=3060) (actual time=0.0993..59.4 rows=1159 loops=1)
+                -> Intersect rows sorted by row ID  (cost=817 rows=3060) (actual time=0.096..58.5 rows=1597 loops=1)
+                    -> Index range scan on p using fk_program_field over (cip4 = '5202')  (cost=4.72 rows=6121) (actual time=0.0533..4.82 rows=6121 loops=1)
+                    -> Index range scan on p using fk_program_credential over (cred_level = 3)  (cost=30.1 rows=108881) (actual time=0.0153..41.8 rows=68623 loops=1)
+        -> Single-row index lookup on i using PRIMARY (unitid=p.unitid)  (cost=0.25 rows=1) (actual time=0.00236..0.00239 rows=1 loops=20)

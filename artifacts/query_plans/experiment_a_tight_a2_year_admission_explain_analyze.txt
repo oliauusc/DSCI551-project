@@ -1,0 +1,7 @@
+-> Sort: i.median_earnings_10yr DESC  (actual time=0.477..0.487 rows=54 loops=1)
+    -> Stream results  (cost=35.8 rows=21) (actual time=0.0774..0.424 rows=54 loops=1)
+        -> Nested loop inner join  (cost=35.8 rows=21) (actual time=0.0729..0.389 rows=54 loops=1)
+            -> Filter: ((y.academic_year = 2022) and (y.admission_rate < 0.150000))  (cost=13.7 rows=63) (actual time=0.0575..0.124 rows=63 loops=1)
+                -> Covering index range scan on y using idx_iy_year_admission over (academic_year = 2022 AND NULL < admission_rate < 0.150000)  (cost=13.7 rows=63) (actual time=0.054..0.0763 rows=63 loops=1)
+            -> Filter: (i.median_earnings_10yr > 60000.00)  (cost=0.251 rows=0.333) (actual time=0.0037..0.00385 rows=0.857 loops=63)
+                -> Single-row index lookup on i using PRIMARY (unitid=y.unitid)  (cost=0.251 rows=1) (actual time=0.00322..0.00327 rows=1 loops=63)

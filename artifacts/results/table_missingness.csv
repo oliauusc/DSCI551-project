@@ -1,0 +1,12 @@
+table,field,missing_count,missing_percent
+institution,median_earnings_10yr,1146,18.27
+institution,median_earnings_6yr,978,15.59
+institution,grad_debt_median,1496,23.85
+institution_year,admission_rate,16815,64.34
+institution_year,tuition_in_state,9732,37.24
+institution_year,net_price,8768,33.55
+institution_year,completion_rate_4yr,16356,62.58
+program,graduates,14904,6.88
+program,median_debt,178698,82.47
+program,median_earnings_1yr,166286,76.74
+program,median_earnings_4yr,161079,74.34

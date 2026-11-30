@@ -1,108 +1,133 @@
-"""Execute the shared workload queries against an in-memory SQLite fixture.
-
-The queries are written engine-agnostic on purpose: production runs them on
-MySQL through SQLAlchemy, and here on SQLite so the assertions cover the real
-result columns and behavior without needing a database server.
-"""
-import sqlite3
-
-import pandas as pd
+"""Seven-table workload queries executed against the SQLite fixture."""
 import pytest
 
-from src import query_mysql
+from src import queries
 
 
-@pytest.fixture
-def conn():
-    connection = sqlite3.connect(":memory:")
-    connection.executescript(
-        """
-        CREATE TABLE institutions (
-            unit_id INTEGER PRIMARY KEY,
-            inst_name TEXT, city TEXT, state TEXT, control INTEGER,
-            adm_rate REAL, sat_avg INTEGER,
-            tuition_in_state INTEGER, tuition_out_state INTEGER,
-            completion_rate_4yr REAL, median_debt REAL, median_earnings_10yr REAL
-        );
-        CREATE TABLE fields_of_study (
-            unit_id INTEGER, cip_code TEXT, credential_level INTEGER,
-            cip_desc TEXT, median_debt REAL, median_earnings_10yr REAL,
-            PRIMARY KEY (unit_id, cip_code, credential_level)
-        );
-        INSERT INTO institutions VALUES
-            (1, 'Alpha University', 'Los Angeles', 'CA', 1, 0.37, 1280,
-             11500, 42000, 0.84, 21000.0, 66000.0),
-            (2, 'Beta College', 'Berkeley', 'CA', 2, 0.65, 1180,
-             18000, 46000, 0.78, 24500.0, 71000.0),
-            (3, 'Gamma State', 'Columbus', 'OH', 1, 0.85, 1090,
-             9800, 26000, 0.71, 19500.0, 52000.0),
-            (4, 'Delta Institute', 'Boston', 'MA', 2, 0.22, 1450,
-             24000, 55000, 0.91, 28000.0, 88000.0);
-        INSERT INTO fields_of_study VALUES
-            (1, '11.0101', 3, 'Computer Science', 21500.0, 88000.0),
-            (1, '52.0201', 3, 'Business Administration', 21000.0, 68000.0),
-            (2, '11.0101', 3, 'Computer Science', 26000.0, 92000.0),
-            (2, '42.0101', 3, 'Psychology', NULL, NULL),
-            (3, '13.1202', 3, 'Elementary Education', 18500.0, 44000.0),
-            (4, '14.0101', 3, 'Engineering', 30000.0, 96000.0);
-        """
-    )
-    yield connection
-    connection.close()
-
-
-def run_sqlite(connection, sql: str, params: dict | None = None) -> pd.DataFrame:
-    return pd.read_sql_query(sql, connection, params=params or {})
-
-
-def test_filtered_institutions_columns_and_filters(conn):
-    sql, params = query_mysql.filtered_institutions_query(
-        states=["CA", "MA"], control=2, adm_rate_min=0.3, adm_rate_max=0.9, limit=50
-    )
-    df = run_sqlite(conn, sql, params)
-    assert list(df.columns) == query_mysql.RESULT_COLUMNS["filtered_institutions"]
-    # Beta College is the only CA/MA private school with adm_rate in [0.3, 0.9].
+def test_q1_public_earnings_by_state(sqlite_mysql):
+    sql, params = queries.workload("q1_public_earnings_by_state")
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q1_public_earnings_by_state"]
+    # Only CA has >= 10 public institutions.
     assert len(df) == 1
-    assert df.loc[0, "inst_name"] == "Beta College"
+    assert df.loc[0, "state_code"] == "CA"
+    assert df.loc[0, "institutions"] == 11
+    assert df.loc[0, "avg_of_institution_medians"] == pytest.approx(56000)
 
 
-def test_filtered_institutions_field_search(conn):
-    sql, params = query_mysql.filtered_institutions_query(field_search="computer", limit=50)
-    df = run_sqlite(conn, sql, params)
-    assert sorted(df["unit_id"].tolist()) == [1, 2]
+def test_q2_cost_and_debt_by_state_ownership(sqlite_mysql):
+    sql, params = queries.workload("q2_cost_and_debt_by_state_ownership", year=2022)
+    assert params["year"] == 2022
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q2_cost_and_debt_by_state_ownership"]
+    # Groups under 5 institutions (CA private, NY public) are filtered out.
+    assert len(df) == 1
+    assert df.loc[0, "state_code"] == "CA" and df.loc[0, "ownership"] == "Public"
+    assert df.loc[0, "avg_net_price"] == pytest.approx(15005)
 
 
-def test_top_fields_orders_by_earnings_and_drops_nulls(conn):
-    sql, params = query_mysql.top_fields_of_study_query(limit=10)
-    df = run_sqlite(conn, sql, params)
-    assert list(df.columns) == query_mysql.RESULT_COLUMNS["top_fields_of_study"]
-    assert df.loc[0, "median_earnings_10yr"] == 96000.0  # Engineering at Delta
-    assert "Psychology" not in df["cip_desc"].tolist()  # NULL earnings excluded
-    assert len(df) == 5
+def test_q3_selective_high_earning(sqlite_mysql):
+    sql, params = queries.workload("q3_selective_high_earning_institutions")
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q3_selective_high_earning_institutions"]
+    # 11 CA publics (admission 0.10-0.20) + 2 NY publics (0.20) qualify.
+    assert len(df) == 13
+    assert df.loc[0, "unitid"] == 3001  # highest earnings 61000 first
+    assert (df["admission_rate"] < 0.30).all()
+    assert (df["median_earnings_10yr"] > 50000).all()
 
 
-def test_avg_tuition_by_state_columns_and_values(conn):
-    sql, params = query_mysql.avg_tuition_by_state_query()
-    df = run_sqlite(conn, sql, params)
-    assert list(df.columns) == query_mysql.RESULT_COLUMNS["avg_tuition_by_state"]
-    ca = df[df["state"] == "CA"].iloc[0]
-    assert ca["institutions"] == 2
-    assert ca["avg_tuition_in_state"] == pytest.approx((11500 + 18000) / 2)
+def test_q4_tuition_trend(sqlite_mysql):
+    sql, params = queries.workload("q4_tuition_trend_by_ownership")
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q4_tuition_trend_by_ownership"]
+    assert sorted(df["academic_year"]) == [2005, 2022, 2022]
+    public_2022 = df[(df["academic_year"] == 2022) & (df["ownership"] == "Public")].iloc[0]
+    assert public_2022["institutions"] == 13  # 11 CA + 2 NY
+    assert public_2022["avg_in_state_tuition"] == pytest.approx(9850)
 
 
-def test_completion_by_control_groups(conn):
-    sql, params = query_mysql.completion_by_control_query()
-    df = run_sqlite(conn, sql, params)
-    assert list(df.columns) == query_mysql.RESULT_COLUMNS["completion_by_control"]
-    public = df[df["control_label"] == "Public"].iloc[0]
-    assert public["institutions"] == 2
-    assert public["avg_completion_rate"] == pytest.approx((0.84 + 0.71) / 2)
+def test_q5_bachelors_fields(sqlite_mysql):
+    sql, params = queries.workload("q5_bachelors_fields_earnings_debt")
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q5_bachelors_fields_earnings_debt"]
+    assert len(df) == 1  # only CIP 1409 has >= 10 qualifying programs
+    row = df.iloc[0]
+    assert row["cip4"] == "1409"
+    assert row["reporting_programs"] == 11
+    assert row["avg_of_program_earnings_medians"] == pytest.approx(95000)
+    assert row["avg_of_program_debt_medians"] == pytest.approx(20500)
 
 
-def test_registry_matches_every_shared_query():
-    assert set(query_mysql.RESULT_COLUMNS) == {
-        "filtered_institutions",
-        "top_fields_of_study",
-        "avg_tuition_by_state",
-        "completion_by_control",
+def test_q6_programs_at_institution(sqlite_mysql):
+    sql, params = queries.workload("q6_programs_at_institution", unitid=1000)
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q6_programs_at_institution"]
+    # 31 eligible programs (30 cred-5 cycle + the cred-3 1409 program) -> LIMIT 25
+    assert len(df) == 25
+    assert df.loc[0, "median_earnings_1yr"] == pytest.approx(90000)  # highest first
+    assert df["median_earnings_1yr"].notna().all()
+
+
+def test_q7_best_value_for_field(sqlite_mysql):
+    sql, params = queries.workload("q7_best_value_for_field", cip4="5202", minimum_graduates=20)
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q7_best_value_for_field"]
+    # The debt-NULL program is excluded; two qualify, best ratio first.
+    assert len(df) == 2
+    assert df.loc[0, "earnings_debt_ratio"] == pytest.approx(4.0)
+    assert df.loc[1, "earnings_debt_ratio"] == pytest.approx(2.0)
+
+
+def test_workload_defaults_match_notebook_export():
+    assert queries.DEFAULT_PARAMS["q2_cost_and_debt_by_state_ownership"] == {"year": 2022}
+    assert queries.DEFAULT_PARAMS["q3_selective_high_earning_institutions"] == {
+        "year": 2022, "admission_threshold": 0.30, "earnings_threshold": 50000,
     }
+    assert queries.DEFAULT_PARAMS["q6_programs_at_institution"] == {"unitid": 104151}
+    assert queries.DEFAULT_PARAMS["q7_best_value_for_field"] == {
+        "cip4": "5202", "minimum_graduates": 20,
+    }
+    assert set(queries.WORKLOAD_QUERIES) == set(queries.EXPECTED_COLUMNS)
+
+
+def test_explorer_query_filters_and_columns(sqlite_mysql):
+    sql, params = queries.institution_explorer_query(
+        states=["CA"], ownership_id=2, academic_year=2022,
+        max_admission_rate=0.6, min_earnings=40000, row_limit=50,
+    )
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == [
+        "unitid", "name", "state_code", "ownership", "academic_year",
+        "admission_rate", "median_earnings_10yr", "tuition_in_state",
+        "completion_rate_4yr",
+    ]
+    assert len(df) == 1  # only the CA private institution matches ownership 2
+    assert df.loc[0, "unitid"] == 2000
+    assert df.loc[0, "academic_year"] == 2022
+
+
+def test_explorer_query_binds_user_values_as_parameters():
+    hostile = "CA'; DROP TABLE institution; --"
+    sql, params = queries.institution_explorer_query(states=[hostile], row_limit=10)
+    assert ":state_0" in sql
+    assert hostile not in sql
+    assert params["state_0"] == hostile
+    assert params["row_limit"] == 10
+
+
+def test_option_queries(sqlite_mysql):
+    states = queries.distinct_states()
+    assert list(states["state_code"]) == ["AZ", "CA", "NY"]
+    assert queries.institution_name(1000) == "CA Public 0"
+    assert queries.institution_name(999999) is None
+    matches = queries.search_institutions("CA Public", limit=5)
+    assert len(matches) == 5
+    assert list(queries.ownership_labels()["ownership_id"]) == [1, 2, 3]
+    fields = queries.list_fields()
+    assert set(fields["cip4"]) == {"1409", "5202", "1107"}
+    counts = queries.database_row_counts()
+    totals = dict(zip(counts["table_name"], counts["row_count"]))
+    assert totals["institution"] == 14
+    assert totals["program"] == 45
+    assert set(totals) == set(queries.TABLE_NAMES)

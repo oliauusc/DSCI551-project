@@ -1,55 +1,87 @@
 -- 01_create_schema.sql
--- College Scorecard schema (MySQL 8.0+; CHECK constraints need 8.0.16+).
--- Run first — sql/02–04 assume this schema exists.
---   mysql -u <user> -p < sql/01_create_schema.sql
+-- Final seven-table College Scorecard schema, copied from the notebook export
+-- (sql/notebook_generated/01_create_schema.sql, the source of truth).
+-- Table definitions are identical to the notebook; CREATE DATABASE / IF NOT
+-- EXISTS are added so this script is safe to rerun.
 
 CREATE DATABASE IF NOT EXISTS college_scorecard
   CHARACTER SET utf8mb4
-  COLLATE utf8mb4_0900_ai_ci;  -- MySQL 5.7 fallback: utf8mb4_unicode_ci
+  COLLATE utf8mb4_unicode_ci;
 
 USE college_scorecard;
 
-CREATE TABLE institutions (
-  unit_id              INT              NOT NULL COMMENT 'IPEDS UNITID (natural key)',
-  inst_name            VARCHAR(255)     NOT NULL,
-  city                 VARCHAR(120),
-  state                CHAR(2)          COMMENT '2-letter USPS code',
-  zip_code             VARCHAR(10),
-  accreditation        VARCHAR(255),
-  inst_url             VARCHAR(255),
-  net_price_url        VARCHAR(255),
-  control              TINYINT          COMMENT '1=Public, 2=Private nonprofit, 3=Private for-profit',
-  locale               SMALLINT         COMMENT 'Scorecard locale code (11=City large ... 43=Rural remote)',
-  carnegie_basic       SMALLINT         COMMENT 'CC_BASIC Carnegie classification code',
-  adm_rate             DECIMAL(5,4)     COMMENT 'Admission rate, 0..1 (PrivacySuppressed -> NULL)',
-  sat_avg              SMALLINT         COMMENT 'Average SAT equivalent (suppressed -> NULL)',
-  undergrad_size       INT              COMMENT 'UGDS: undergraduate enrollment',
-  tuition_in_state     MEDIUMINT UNSIGNED,
-  tuition_out_state    MEDIUMINT UNSIGNED,
-  avg_faculty_salary   MEDIUMINT UNSIGNED COMMENT 'Monthly average faculty salary',
-  pct_fulltime_faculty DECIMAL(5,4),
-  completion_rate_4yr  DECIMAL(5,4)     COMMENT 'C150_4 completion rate within 150% of normal time',
-  retention_rate_ft    DECIMAL(5,4)     COMMENT 'RET_FT4 full-time first-year retention',
-  median_debt          DECIMAL(9,2)     COMMENT 'Median debt of graduates (USD)',
-  median_earnings_10yr DECIMAL(9,2)     COMMENT 'Median earnings 10 years after entry (USD)',
-  PRIMARY KEY (unit_id),
-  KEY idx_inst_state_control (state, control),
-  KEY idx_inst_adm_rate (adm_rate),
-  CONSTRAINT chk_inst_control  CHECK (control IS NULL OR control IN (1, 2, 3)),
-  CONSTRAINT chk_inst_adm_rate CHECK (adm_rate IS NULL OR adm_rate BETWEEN 0 AND 1)
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS state (
+  state_code CHAR(2) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL
+);
 
-CREATE TABLE fields_of_study (
-  unit_id              INT          NOT NULL,
-  cip_code             VARCHAR(10)  NOT NULL COMMENT 'CIP code, e.g. 11.0101',
-  credential_level     TINYINT      NOT NULL COMMENT '1=Certificate, 2=Associate, 3=Bachelor''s, 4=Post-bacc certificate, 5=Master''s, 6=Doctoral, 7=First professional',
-  cip_desc             VARCHAR(255) COMMENT 'Field-of-study description',
-  median_debt          DECIMAL(9,2) COMMENT 'Median debt of program completers (USD)',
-  median_earnings_10yr DECIMAL(9,2) COMMENT 'Median earnings 10 years after graduation (USD)',
-  PRIMARY KEY (unit_id, cip_code, credential_level),
-  KEY idx_fos_cip (cip_code, credential_level),
-  CONSTRAINT fk_fos_institution FOREIGN KEY (unit_id)
-    REFERENCES institutions (unit_id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ownership (
+  ownership_id TINYINT PRIMARY KEY,
+  label VARCHAR(40) NOT NULL UNIQUE
+);
 
--- Load order: institutions first, then fields_of_study (FK dependency).
+CREATE TABLE IF NOT EXISTS institution (
+  unitid INT PRIMARY KEY,
+  opeid VARCHAR(16),
+  name VARCHAR(255) NOT NULL,
+  city VARCHAR(120),
+  state_code CHAR(2),
+  zip VARCHAR(20),
+  latitude DECIMAL(10,7),
+  longitude DECIMAL(10,7),
+  ownership_id TINYINT NOT NULL,
+  locale SMALLINT,
+  median_earnings_10yr DECIMAL(12,2),
+  median_earnings_6yr DECIMAL(12,2),
+  grad_debt_median DECIMAL(12,2),
+  CONSTRAINT fk_institution_state FOREIGN KEY (state_code) REFERENCES state(state_code),
+  CONSTRAINT fk_institution_ownership FOREIGN KEY (ownership_id) REFERENCES ownership(ownership_id)
+);
+
+CREATE TABLE IF NOT EXISTS institution_year (
+  unitid INT NOT NULL,
+  academic_year SMALLINT NOT NULL,
+  enrollment INT,
+  admission_rate DECIMAL(7,6),
+  tuition_in_state DECIMAL(12,2),
+  tuition_out_state DECIMAL(12,2),
+  net_price DECIMAL(12,2),
+  completion_rate_4yr DECIMAL(7,6),
+  retention_rate DECIMAL(7,6),
+  PRIMARY KEY (unitid, academic_year),
+  CONSTRAINT fk_year_institution FOREIGN KEY (unitid) REFERENCES institution(unitid),
+  CONSTRAINT chk_admission_rate CHECK (admission_rate IS NULL OR admission_rate BETWEEN 0 AND 1),
+  CONSTRAINT chk_completion_rate CHECK (completion_rate_4yr IS NULL OR completion_rate_4yr BETWEEN 0 AND 1)
+);
+
+CREATE TABLE IF NOT EXISTS field (
+  cip4 CHAR(4) PRIMARY KEY,
+  title VARCHAR(500) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS credential_level (
+  cred_level TINYINT PRIMARY KEY,
+  label VARCHAR(120) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS program (
+  program_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  unitid INT NOT NULL,
+  cip4 CHAR(4) NOT NULL,
+  cred_level TINYINT NOT NULL,
+  graduates INT,
+  median_debt DECIMAL(12,2),
+  earnings_count_1yr INT,
+  median_earnings_1yr DECIMAL(12,2),
+  median_earnings_4yr DECIMAL(12,2),
+  median_earnings_5yr DECIMAL(12,2),
+  CONSTRAINT uq_program_natural UNIQUE (unitid, cip4, cred_level),
+  INDEX idx_program_fk_cip4 (cip4),
+  INDEX idx_program_fk_cred_level (cred_level),
+  CONSTRAINT fk_program_institution FOREIGN KEY (unitid) REFERENCES institution(unitid),
+  CONSTRAINT fk_program_field FOREIGN KEY (cip4) REFERENCES field(cip4),
+  CONSTRAINT fk_program_credential FOREIGN KEY (cred_level) REFERENCES credential_level(cred_level)
+);
+
+-- Load order (parents first): state, ownership, institution, institution_year,
+-- field, credential_level, program. Final production indexes: 02_final_indexes.sql.
