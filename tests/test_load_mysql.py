@@ -2,7 +2,23 @@
 import pandas as pd
 import pytest
 
-from src.load_mysql import LOAD_ORDER, mysql_ready, plan_load, read_clean_table
+from src.load_mysql import (
+    LOAD_ORDER,
+    _split_sql_script,
+    mysql_ready,
+    plan_load,
+    read_clean_table,
+)
+
+
+def test_split_sql_script_ignores_semicolons_inside_comments():
+    script = """
+-- header comment; with a semicolon inside
+CREATE TABLE a (id INT); -- trailing; comment text
+CREATE INDEX idx_a ON a (id);
+"""
+    statements = _split_sql_script(script)
+    assert statements == ["CREATE TABLE a (id INT)", "CREATE INDEX idx_a ON a (id)"]
 
 
 def test_plan_load_skips_populated_tables():

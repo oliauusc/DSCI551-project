@@ -83,7 +83,13 @@ def plan_load(existing_counts: dict[str, int], rebuild: bool = False) -> dict[st
 
 
 def _split_sql_script(script: str) -> list[str]:
-    return [s.strip() for s in script.split(";") if s.strip() and not s.strip().startswith("--")]
+    """Split a SQL script into statements, tolerating ';' inside comments.
+
+    '--' comments are removed to end-of-line FIRST (our SQL never embeds '--'
+    in a string literal), so comment text can never split a statement.
+    """
+    stripped = "\n".join(line.split("--", 1)[0] for line in script.splitlines())
+    return [statement.strip() for statement in stripped.split(";") if statement.strip()]
 
 
 def create_schema(engine, rebuild: bool = False) -> None:

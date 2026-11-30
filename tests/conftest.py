@@ -25,6 +25,9 @@ def clean_environment(monkeypatch):
     from src import config
 
     monkeypatch.setattr(config, "_inline_service_account", lambda: None)
+    # Ignore any local .streamlit/secrets.toml so tests always see the
+    # "unconfigured" path regardless of the developer's machine.
+    monkeypatch.setattr(config, "_secret", lambda *args, **kwargs: None)
     yield
 
 
