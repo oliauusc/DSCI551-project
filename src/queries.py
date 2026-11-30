@@ -195,6 +195,31 @@ def workload(name: str, **overrides) -> tuple[str, dict]:
     return WORKLOAD_QUERIES[name].strip(), params
 
 
+def q5_bachelors_fields_interactive(
+    minimum_programs: int = 10, top_n: int = 25
+) -> tuple[str, dict]:
+    """Live Q5 variant: the notebook query with adjustable HAVING and LIMIT.
+
+    Same aggregation as q5_bachelors_fields_earnings_debt; the reporting-program
+    threshold and result count become bound parameters for the Programs page.
+    """
+    sql = """
+SELECT f.cip4, f.title, COUNT(*) AS reporting_programs,
+       ROUND(AVG(p.median_earnings_1yr), 0) AS avg_of_program_earnings_medians,
+       ROUND(AVG(p.median_debt), 0) AS avg_of_program_debt_medians
+FROM program p
+JOIN field f ON f.cip4 = p.cip4
+WHERE p.cred_level = 3
+  AND p.median_earnings_1yr IS NOT NULL
+  AND p.median_debt IS NOT NULL
+GROUP BY f.cip4, f.title
+HAVING COUNT(*) >= :minimum_programs
+ORDER BY avg_of_program_earnings_medians DESC
+LIMIT :top_n"""
+    params = {"minimum_programs": int(minimum_programs), "top_n": int(top_n)}
+    return sql.strip(), params
+
+
 def institution_explorer_query(
     states: list[str] | None = None,
     ownership_id: int | None = None,
@@ -240,6 +265,25 @@ WHERE {' AND '.join(clauses)}
 ORDER BY i.median_earnings_10yr DESC
 LIMIT :row_limit"""
     return sql.strip(), params
+
+
+def q6_programs_interactive(unitid: int, top_n: int = 25) -> tuple[str, dict]:
+    """Live Q6 variant: same joins as the notebook query, adjustable LIMIT.
+
+    Used by the Firestore comparison panel so both stores return the same
+    number of rows.
+    """
+    sql = """
+SELECT i.name AS institution, f.cip4, f.title, c.label AS credential,
+       p.graduates, p.median_debt, p.median_earnings_1yr
+FROM program p
+JOIN institution i ON i.unitid = p.unitid
+JOIN field f ON f.cip4 = p.cip4
+JOIN credential_level c ON c.cred_level = p.cred_level
+WHERE p.unitid = :unitid AND p.median_earnings_1yr IS NOT NULL
+ORDER BY p.median_earnings_1yr DESC
+LIMIT :top_n"""
+    return sql.strip(), {"unitid": int(unitid), "top_n": int(top_n)}
 
 
 # ---- Small option queries used to populate page controls (live values) ----

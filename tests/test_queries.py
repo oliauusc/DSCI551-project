@@ -79,6 +79,29 @@ def test_q7_best_value_for_field(sqlite_mysql):
     assert df.loc[1, "earnings_debt_ratio"] == pytest.approx(2.0)
 
 
+def test_q5_interactive_thresholds_and_limit(sqlite_mysql):
+    sql, params = queries.q5_bachelors_fields_interactive(minimum_programs=10, top_n=25)
+    assert params == {"minimum_programs": 10, "top_n": 25}
+    df = queries.mysql_db.run_query(sql, params)
+    assert len(df) == 1  # only CIP 1409 has >= 10 qualifying programs
+    assert df.loc[0, "reporting_programs"] == 11
+
+    sql, params = queries.q5_bachelors_fields_interactive(minimum_programs=20, top_n=25)
+    assert queries.mysql_db.run_query(sql, params).empty
+
+    sql, params = queries.q5_bachelors_fields_interactive(minimum_programs=10, top_n=1)
+    assert len(queries.mysql_db.run_query(sql, params)) == 1
+
+
+def test_q6_interactive_respects_limit(sqlite_mysql):
+    sql, params = queries.q6_programs_interactive(1000, top_n=5)
+    assert params == {"unitid": 1000, "top_n": 5}
+    df = queries.mysql_db.run_query(sql, params)
+    assert list(df.columns) == queries.EXPECTED_COLUMNS["q6_programs_at_institution"]
+    assert len(df) == 5
+    assert df.loc[0, "median_earnings_1yr"] == pytest.approx(90000)
+
+
 def test_workload_defaults_match_notebook_export():
     assert queries.DEFAULT_PARAMS["q2_cost_and_debt_by_state_ownership"] == {"year": 2022}
     assert queries.DEFAULT_PARAMS["q3_selective_high_earning_institutions"] == {

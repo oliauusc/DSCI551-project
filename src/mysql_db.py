@@ -7,6 +7,8 @@ Identifier names (tables/columns) come from fixed constants in src.queries.
 """
 from __future__ import annotations
 
+import time
+
 import pandas as pd
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.engine import Engine
@@ -52,6 +54,13 @@ def get_engine() -> Engine:
 def run_query(sql: str, params: dict | None = None) -> pd.DataFrame:
     """Execute one parameterized statement and return the rows as a DataFrame."""
     return pd.read_sql(text(sql), get_engine(), params=params or {})
+
+
+def run_query_timed(sql: str, params: dict | None = None) -> tuple[pd.DataFrame, float]:
+    """Run one parameterized query and also return its wall time in ms."""
+    started = time.perf_counter()
+    frame = run_query(sql, params)
+    return frame, (time.perf_counter() - started) * 1000
 
 
 def fetch_scalar(sql: str, params: dict | None = None):
