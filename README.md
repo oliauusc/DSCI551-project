@@ -39,7 +39,7 @@ rewrite notebook results.
 
 | Table | Rows (final run) | Grain |
 |---|---|---|
-| `state` | 59 | state/territory lookup |
+| `state` | 59 | geographic jurisdiction lookup — 50 states, DC, 5 territories, 3 freely associated states |
 | `ownership` | 3 | ownership lookup (1 Public / 2 Private nonprofit / 3 Private for-profit) |
 | `institution` | 6,273 | one row per institution (most-recent cohorts) |
 | `institution_year` | 26,136 | institution × academic year (2005, 2010, 2015, 2019, 2022) |

@@ -70,7 +70,7 @@ st.markdown(
     """
 | Table | Grain | Keys | Main measures |
 |---|---|---|---|
-| `state` | one row per state/territory | `state_code` PK | name |
+| `state` | one row per geographic jurisdiction (50 states, DC, 5 territories, 3 freely associated states) | `state_code` PK | name |
 | `ownership` | lookup, 3 rows | `ownership_id` PK | label |
 | `institution` | one row per institution (most-recent cohort) | `unitid` PK, FKs to state/ownership | 10-yr & 6-yr median earnings, graduate debt |
 | `institution_year` | one row per institution × academic year (2005/10/15/19/22) | (`unitid`, `academic_year`) PK, FK to institution | enrollment, admission rate, tuition, net price, completion, retention |
