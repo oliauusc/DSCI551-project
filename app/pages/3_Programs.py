@@ -15,6 +15,7 @@ from app import ui
 from src import mysql_db, queries
 
 st.set_page_config(page_title="Programs", page_icon="🎯", layout="wide")
+ui.apply_brand_styles()
 st.title("Programs")
 st.caption(
     "Live MySQL queries — Q6 (highest-earning programs at one institution), "
@@ -33,7 +34,8 @@ except Exception as exc:
     ui.stop_page()
 
 # ---- Q6: programs at a chosen institution -------------------------------------
-st.header("Q6 — Highest-earning programs at an institution")
+ui.accent_label("Q6 · PROGRAM OUTCOMES", ui.PINK)
+st.markdown("### Which programs at this institution have the highest earnings?")
 
 search_term = st.text_input("Search institutions by name", placeholder="e.g. Arizona State")
 matches = None
@@ -74,7 +76,10 @@ else:
     st.metric("Programs with reported 1-yr earnings", len(q6))
     ui.duration_caption(q6_ms, len(q6))
     ui.show_sql("Q6", q6_sql, q6_params)
-    st.dataframe(q6, width="stretch", hide_index=True)
+    st.dataframe(q6.head(15), width="stretch", hide_index=True)
+    if len(q6) > 15:
+        with st.expander(f"Full Q6 table ({len(q6)} rows)"):
+            st.dataframe(q6, width="stretch", hide_index=True)
     # Results are already best-to-worst; show the top 15 in ascending order so
     # the best program appears at the top of the chart.
     top15 = (
@@ -90,7 +95,8 @@ else:
     st.caption("Top 15 by one-year median earnings. Credential labels come from `credential_level`; titles from `field`.")
 
 # ---- Q7: best value for a chosen field ----------------------------------------
-st.header("Q7 — Best earnings-to-debt ratio for a field (bachelor's programs)")
+ui.accent_label("Q7 · BEST VALUE", ui.TEAL)
+st.markdown("### Which fields give the best earnings-to-debt value?")
 field_labels = [f"{row.title} ({row.cip4})" for row in fields.itertuples()]
 field_map = {label: row.cip4 for label, row in zip(field_labels, fields.itertuples())}
 default_cip4 = queries.DEFAULT_PARAMS["q7_best_value_for_field"]["cip4"]
@@ -117,7 +123,10 @@ ui.show_sql("Q7", q7_sql, q7_params)
 if q7.empty:
     st.info("No programs meet these thresholds — try lowering the minimum graduates.")
 else:
-    st.dataframe(q7, width="stretch", hide_index=True)
+    st.dataframe(q7.head(15), width="stretch", hide_index=True)
+    if len(q7) > 15:
+        with st.expander(f"Full Q7 table ({len(q7)} rows)"):
+            st.dataframe(q7, width="stretch", hide_index=True)
     # Results are best-to-worst; chart the top 15 in ascending order so the
     # best ratio appears first.
     best_ratio = (
@@ -133,7 +142,8 @@ else:
     st.caption(f"Top 20 of field {field_map[chosen_field]} with ≥ {minimum_graduates} graduates.")
 
 # ---- Q5: bachelor's fields, earnings vs debt ----------------------------------
-st.header("Q5 — Bachelor's fields: earnings vs. debt")
+ui.accent_label("Q5 · FIELDS BALANCED", ui.LAVENDER)
+st.markdown("### Which bachelor's fields balance earnings and debt?")
 st.caption("Live aggregation of programs by CIP field — the notebook's Q5 with adjustable thresholds.")
 
 q5_top_n = st.segmented_control("Results to show", [10, 25, 50], default=25)
@@ -163,5 +173,8 @@ else:
         height=420,
         alt="Scatterplot of average debt versus average earnings across bachelor's fields",
     )
-    st.dataframe(q5, width="stretch", hide_index=True)
+    st.dataframe(q5.head(15), width="stretch", hide_index=True)
+    if len(q5) > 15:
+        with st.expander(f"Full Q5 table ({len(q5)} rows)"):
+            st.dataframe(q5, width="stretch", hide_index=True)
     st.caption("Highest average one-year earnings first. Blank cells are suppressed values.")

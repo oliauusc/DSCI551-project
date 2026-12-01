@@ -21,6 +21,7 @@ from app import ui
 from src import firebase_db, mysql_db, queries
 
 st.set_page_config(page_title="Firestore Demo", page_icon="🔥", layout="wide")
+ui.apply_brand_styles()
 st.title("Firestore Demo")
 st.caption(
     "Live Firestore queries against collection "
@@ -247,9 +248,17 @@ if run_comparison:
             st.warning("Rankings differ — check for stale Firestore documents.")
 
         left, right = st.columns(2)
-        left.subheader("Firestore (one subcollection read)")
+        left.markdown(
+            '<span style="color:#42C7BD;font-weight:700;letter-spacing:0.06em;">FIRESTORE</span>'
+            '<span style="color:#B8C4C7;"> · one subcollection read</span>',
+            unsafe_allow_html=True,
+        )
         left.dataframe(firestore_frame, width="stretch", hide_index=True)
-        right.subheader("MySQL Q6 (four-table join)")
+        right.markdown(
+            '<span style="color:#F06AA6;font-weight:700;letter-spacing:0.06em;">MYSQL Q6</span>'
+            '<span style="color:#B8C4C7;"> · four-table join</span>',
+            unsafe_allow_html=True,
+        )
         right.dataframe(mysql_rows, width="stretch", hide_index=True)
         ui.show_sql("MySQL Q6 (comparison)", q6c_sql, q6c_params)
 
