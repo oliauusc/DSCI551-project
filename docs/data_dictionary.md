@@ -15,10 +15,15 @@ tables mean "suppressed or not reported", never zero.
 
 ## `state` — 59 rows
 
+59 geographic jurisdiction codes represented in the College Scorecard data:
+**50 states + District of Columbia + 5 territories** (American Samoa, Guam,
+Northern Mariana Islands, Puerto Rico, U.S. Virgin Islands) **+ 3 freely
+associated states** (Federated States of Micronesia, Marshall Islands, Palau).
+
 | Column | Type | Source | Description |
 |---|---|---|---|
-| `state_code` | CHAR(2), PK | `STABBR` | USPS / Scorecard state or territory code |
-| `name` | VARCHAR(100) | notebook state-name map | Full state name |
+| `state_code` | CHAR(2), PK | `STABBR` | USPS / Scorecard jurisdiction code |
+| `name` | VARCHAR(100) | notebook state-name map | Full jurisdiction name |
 
 ## `ownership` — 3 rows (notebook constant)
 
