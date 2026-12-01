@@ -1,0 +1,32 @@
+# Native Streamlit theme: dark pink-and-teal academic dashboard.
+# Pink = interaction/emphasis/MySQL/baseline; teal = data/success/Firestore/optimized.
+[theme]
+base = "dark"
+primaryColor = "#F06AA6"
+backgroundColor = "#0F1416"
+secondaryBackgroundColor = "#182326"
+textColor = "#F7F3F6"
+borderColor = "#304246"
+dataframeBorderColor = "#304246"
+dataframeHeaderBackgroundColor = "#223235"
+showWidgetBorder = true
+
+chartCategoricalColors = [
+  "#F06AA6",
+  "#42C7BD",
+  "#B78CFF",
+  "#FFB86B",
+  "#71A7FF",
+  "#FF8C9E",
+  "#7ED6A5",
+  "#E8D36F",
+  "#9FA8DA",
+  "#C5A3FF"
+]
+
+[theme.sidebar]
+primaryColor = "#42C7BD"
+backgroundColor = "#151D20"
+secondaryBackgroundColor = "#1E2B2E"
+textColor = "#F7F3F6"
+borderColor = "#304246"

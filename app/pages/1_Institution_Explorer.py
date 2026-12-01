@@ -14,7 +14,10 @@ from app import ui
 from src import mysql_db, queries
 
 st.set_page_config(page_title="Institution Explorer", page_icon="🔍", layout="wide")
+ui.apply_brand_styles()
 st.title("Institution Explorer")
+ui.accent_label("Q3 · SELECTIVITY & OUTCOMES", ui.PINK)
+st.markdown("### Which selective institutions pay the most?")
 st.caption(
     "Live MySQL query — the notebook's Q3 (selective, high-earning institutions) "
     "plus optional state and ownership filters. Every filter value is a bound "

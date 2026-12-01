@@ -15,6 +15,7 @@ from app import ui
 from src import mysql_db, queries
 
 st.set_page_config(page_title="Trends", page_icon="📈", layout="wide")
+ui.apply_brand_styles()
 st.title("Trends")
 st.caption(
     "Live MySQL queries — the notebook's Q1, Q2, and Q4 workload, executed with "
@@ -32,7 +33,8 @@ except Exception as exc:
 default_year = 2022 if 2022 in years else (years[0] if years else None)
 
 # ---- Q1: public earnings by state -------------------------------------------
-st.header("Q1 — Public institutions: average 10-yr earnings by state")
+ui.accent_label("Q1 · PUBLIC EARNINGS BY STATE", ui.PINK)
+st.markdown("### Where do public-college graduates earn the most?")
 st.caption("States with at least 10 reporting public institutions; top 15.")
 try:
     q1_sql, q1_params = queries.workload("q1_public_earnings_by_state")
@@ -53,7 +55,8 @@ with st.expander("Q1 table"):
 ui.show_sql("Q1", q1_sql, q1_params)
 
 # ---- Q2: net price & debt by state and ownership ------------------------------
-st.header("Q2 — Net price and graduate debt by state × ownership")
+ui.accent_label("Q2 · COST & DEBT", ui.PINK)
+st.markdown("### What does college cost by state and ownership?")
 selected_year = st.selectbox("Academic year (Q2 net price)", years, index=years.index(default_year))
 try:
     q2_sql, q2_params = queries.workload("q2_cost_and_debt_by_state_ownership", year=selected_year)
@@ -79,7 +82,8 @@ with st.expander("Q2 table (all groups)"):
 ui.show_sql("Q2", q2_sql, q2_params)
 
 # ---- Q4: tuition trend by ownership -------------------------------------------
-st.header("Q4 — Average in-state tuition over time, by ownership")
+ui.accent_label("Q4 · TUITION OVER TIME", ui.PINK)
+st.markdown("### How has in-state tuition changed over time?")
 try:
     q4_sql, q4_params = queries.workload("q4_tuition_trend_by_ownership")
     q4, q4_ms = mysql_db.run_query_timed(q4_sql, q4_params)

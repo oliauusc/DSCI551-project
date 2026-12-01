@@ -18,7 +18,8 @@ import streamlit as st
 from app import ui
 from src import artifacts
 
-st.set_page_config(page_title="Physical Design", page_icon="🧪", layout="wide")
+st.set_page_config(page_title="Physical design", page_icon="🧪", layout="wide")
+ui.apply_brand_styles()
 st.title("Physical design — index experiments")
 st.caption(
     "Precomputed experiment evidence exported by the notebook (artifacts/). "
@@ -58,9 +59,10 @@ else:
         f"{validation['counts'].get('B', 0)} for Experiment B)."
     )
 
-# ---- Headline metrics (computed on unique rows only) ---------------------------
+# ---- Headline cards (computed on unique rows only) ------------------------------
 unique = perf.drop_duplicates(subset=["experiment", "condition", "design"])
 unique = unique.assign(iqr_ms=unique["q3_ms"] - unique["q1_ms"])
+
 speedups = []
 for (experiment, condition), group in unique.groupby(["experiment", "condition"]):
     baselines = group[group["design"].str.contains("baseline")]
@@ -70,69 +72,46 @@ for (experiment, condition), group in unique.groupby(["experiment", "condition"]
         speedups.append({
             "experiment": experiment,
             "condition": condition,
-            "baseline_ms": round(baseline_ms, 2),
-            "best_design": best["design"],
-            "best_median_ms": round(float(best["median_ms"]), 2),
-            "speedup": round(baseline_ms / float(best["median_ms"]), 1),
+            "baseline_ms": baseline_ms,
+            "baseline_design": str(baselines.iloc[0]["design"]),
+            "best_design": str(best["design"]),
+            "best_median_ms": float(best["median_ms"]),
+            "speedup": baseline_ms / float(best["median_ms"]),
             "index_size_mb": float(best["table_index_mb"]),
         })
+
+st.header("Headline results")
+st.caption("Median warm-cache time of the selected design against its baseline; pink = baseline, teal = selected.")
 if speedups:
-    st.dataframe(pd.DataFrame(speedups), width="stretch", hide_index=True)
-    st.caption("Best design per experiment/condition vs its baseline, from unique rows only.")
+    cards = st.columns(len(speedups))
+    for card, row in zip(cards, speedups):
+        with card:
+            st.metric(
+                f"{row['experiment']} · {row['condition']}",
+                f"{row['best_median_ms']:.2f} ms",
+                delta=f"{row['speedup']:.1f}× faster",
+                help=(
+                    f"Baseline {row['baseline_design']}: {row['baseline_ms']:.2f} ms → "
+                    f"selected {row['best_design']}: {row['best_median_ms']:.2f} ms; "
+                    f"index size ≈ {row['index_size_mb']:.2f} MB."
+                ),
+            )
 
-# ---- Full table ------------------------------------------------------------------
-st.header("All measurements")
-st.dataframe(
-    unique[[
-        "experiment", "condition", "design", "median_ms", "iqr_ms",
-        "rows_returned", "table_index_mb",
-    ]],
-    width="stretch",
-    hide_index=True,
-    column_config={
-        "median_ms": st.column_config.NumberColumn(format="%.2f ms"),
-        "iqr_ms": st.column_config.NumberColumn("IQR (q3-q1)", format="%.2f ms"),
-        "table_index_mb": st.column_config.NumberColumn("approx. table index MB", format="%.3f"),
-    },
-)
-st.caption(
-    "median/q1/q3/min/max are warm-cache timings over 10 repetitions per design. "
-    "Every alternative returned an identical result set (result_hash check)."
-)
-
-# ---- Result equivalence ----------------------------------------------------------
-equivalence = artifacts.load_table(artifacts.EQUIVALENCE_TABLE)
-if equivalence is not None:
-    st.subheader("Result equivalence")
-    st.dataframe(equivalence, width="stretch", hide_index=True)
-    if (equivalence["distinct_result_hashes"] == 1).all():
-        st.caption("✅ Every design in every condition returned the identical result set.")
-    else:
-        st.warning("A design changed query results — see distinct_result_hashes above.")
-
-# ---- Saved performance figure ----------------------------------------------------
-figure = artifacts.find_figure(artifacts.PERFORMANCE_FIGURE)
-if figure is not None:
-    st.subheader("Timing comparison figure")
-    st.image(figure, caption="Notebook section 14 export.", alt="Bar chart comparing median execution times across index designs")
-else:
-    st.info(f"Performance figure not found (expected `{artifacts.PERFORMANCE_FIGURE}` under artifacts/figures).")
-
-# ---- Plan excerpts, baseline vs selected side by side ----------------------------
+# ---- Plans side by side: pink baseline vs teal selected -------------------------
 st.header("EXPLAIN ANALYZE — baseline vs selected design")
 plans = artifacts.plan_excerpts()
 plan_names = [name for name, _ in plans]
 
 side_by_side_pairs = {
-    "Experiment A — loose (13.5 ms vs 42.5 ms)": (
+    "Experiment A — loose": (
         "experiment_a_loose_a0_baseline_explain_analyze.txt",
         "experiment_a_loose_a2_year_admission_explain_analyze.txt",
     ),
-    "Experiment A — tight (3.6 ms vs 13.7 ms)": (
+    "Experiment A — tight": (
         "experiment_a_tight_a0_baseline_explain_analyze.txt",
         "experiment_a_tight_a2_year_admission_explain_analyze.txt",
     ),
-    "Experiment B — structural vs selected (3.0 ms vs 42.4 ms)": (
+    "Experiment B": (
         "experiment_b_b0_structural_cip_index_explain_analyze.txt",
         "experiment_b_b2_reversed_column_order_explain_analyze.txt",
     ),
@@ -148,9 +127,11 @@ if available_pairs:
         "Condition", list(available_pairs), default=list(available_pairs)[0]
     )
     baseline_name, selected_name = available_pairs[chosen_pair_label]
+    ui.accent_label("BASELINE", ui.PINK)
+    st.caption(f"`{baseline_name.replace('_explain_analyze.txt', '')}`")
+    ui.accent_label("SELECTED DESIGN", ui.TEAL)
+    st.caption(f"`{selected_name.replace('_explain_analyze.txt', '')}`")
     left, right = st.columns(2)
-    left.caption(f"**Baseline** — `{baseline_name.replace('_explain_analyze.txt', '')}`")
-    right.caption(f"**Selected design** — `{selected_name.replace('_explain_analyze.txt', '')}`")
     left.code(plan_map[baseline_name].read_text(), language=None)
     right.code(plan_map[selected_name].read_text(), language=None)
     st.caption(
@@ -163,6 +144,51 @@ if available_pairs:
         st.code(plan_map[all_plans].read_text(), language=None)
 else:
     st.info("No query-plan exports found under artifacts/query_plans.")
+
+# ---- Result equivalence ----------------------------------------------------------
+equivalence = artifacts.load_table(artifacts.EQUIVALENCE_TABLE)
+if equivalence is not None:
+    st.subheader("Result equivalence")
+    st.dataframe(equivalence, width="stretch", hide_index=True)
+    if (equivalence["distinct_result_hashes"] == 1).all():
+        st.success("Every design in every condition returned the identical result set — the speedups were correctness-neutral.")
+    else:
+        st.warning("A design changed query results — see distinct_result_hashes above.")
+
+# ---- Full measurements -------------------------------------------------------------
+with st.expander("All measurements (12 designs)"):
+    st.dataframe(
+        unique[[
+            "experiment", "condition", "design", "median_ms", "iqr_ms",
+            "rows_returned", "table_index_mb",
+        ]],
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "median_ms": st.column_config.NumberColumn(format="%.2f ms"),
+            "iqr_ms": st.column_config.NumberColumn("IQR (q3-q1)", format="%.2f ms"),
+            "table_index_mb": st.column_config.NumberColumn("approx. table index MB", format="%.3f"),
+        },
+    )
+    st.caption(
+        "median/q1/q3/min/max are warm-cache timings over 10 repetitions per design. "
+        "Every alternative returned an identical result set (result_hash check)."
+    )
+    if speedups:
+        st.dataframe(pd.DataFrame(speedups), width="stretch", hide_index=True)
+        st.caption("Best design per experiment/condition vs its baseline, from unique rows only.")
+
+# ---- Saved performance figure ----------------------------------------------------
+figure = artifacts.find_figure(artifacts.PERFORMANCE_FIGURE)
+if figure is not None:
+    st.subheader("Timing comparison figure")
+    st.image(
+        figure,
+        caption="Notebook section 14 export.",
+        alt="Bar chart comparing median execution times across index designs",
+    )
+else:
+    st.info(f"Performance figure not found (expected `{artifacts.PERFORMANCE_FIGURE}` under artifacts/figures).")
 
 # ---- Selected-design interpretation (easy-to-update doc) ---------------------------
 summary_path = Path(__file__).resolve().parents[2] / "docs" / "physical_design_summary.md"
