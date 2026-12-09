@@ -70,7 +70,6 @@ folder,filename,size_kb
 09_results_tables,table_q6_programs_at_institution.csv,2.98
 09_results_tables,table_q7_best_value_for_field.csv,2.49
 09_results_tables,table_year_coverage.csv,0.17
-10_metadata,FINAL_CHECKLIST.md,0.76
 10_metadata,artifact_manifest.csv,4.21
 10_metadata,environment.json,0.17
 10_metadata,query_parameters.json,0.45

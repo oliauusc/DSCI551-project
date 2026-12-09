@@ -135,7 +135,7 @@ artifacts/
   query_plans/          EXPLAIN + EXPLAIN ANALYZE exports per design
   metadata/             manifests, query parameters, environment info
 data/cleaned/           seven cleaned CSVs (from Drive; gitignored)
-docs/                   data dictionary, evidence map, demo script, design summary
+docs/                   data dictionary, evidence map, design summary
 notebook/               the final notebook (MySQL pipeline + Firestore demo, executed outputs kept)
 sql/                    01 schema · 02 final indexes · 03 integrity · 04 experiments
                         notebook_generated/ = the notebook's own SQL export
@@ -160,12 +160,10 @@ informative message, never a crash. The ER diagram on the Overview page needs
 - If a credential ever leaks, rotate it (Firebase: delete the service-account
   key in console; MySQL: `ALTER USER ...`).
 
-## Demo walkthrough
+## Evidence map
 
-`docs/demo_script.md` gives a six-step presentation order (schema → live MySQL
-filter → live program query → physical-design evidence → live Firestore →
-MySQL-vs-Firestore wrap-up). `docs/report_evidence.md` maps every rubric item
-to its notebook section, SQL file, and exported artifact.
+`docs/report_evidence.md` maps every rubric item to its notebook section,
+SQL file, and exported artifact.
 
 ## Reproducibility
 
